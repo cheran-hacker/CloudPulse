@@ -1,0 +1,1 @@
+import{a}from"./index-Dg60atL8.js";async function c(t){const{data:i}=await a.get("/activity-logs",{params:t});return i}async function o(){const{data:t}=await a.get("/activity-logs/actors");return t.data.items}export{o as a,c as l};

@@ -1,0 +1,1 @@
+import{j as a}from"./index-Dg60atL8.js";function t({rows:e=4,className:r=""}){return a.jsx("div",{className:`cp-skeleton ${r}`,"aria-label":"Loading",children:Array.from({length:e}).map((s,n)=>a.jsx("span",{},n))})}export{t as S};

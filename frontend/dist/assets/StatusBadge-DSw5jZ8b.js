@@ -1,0 +1,1 @@
+import{j as n}from"./index-Dg60atL8.js";function c({status:e,tone:o}){const r=o||(e==null?void 0:e.toLowerCase().replaceAll(" ","-"))||"unknown";return n.jsxs("span",{className:`cp-status-badge cp-status-${r}`,children:[n.jsx("i",{}),e]})}export{c as S};
