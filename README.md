@@ -6,6 +6,12 @@ CloudPulse is an enterprise-style cloud infrastructure monitoring and incident c
 
 > **Demo mode:** This repository does not connect to AWS, Azure, Google Cloud, or a real monitoring provider. The dashboard and monitoring center label deterministic simulated telemetry. Application inventory, incidents, users, settings, and activity are MongoDB-backed when a MongoDB instance is configured.
 
+## Live Demo
+
+- **Frontend (Vercel):** https://cloud-pulse-seven.vercel.app/
+- **Backend API (Render):** https://cloudpulse-ecuk.onrender.com/
+- **Health Check:** https://cloudpulse-ecuk.onrender.com/api/health
+
 ## Problem and objectives
 
 Infrastructure and service health can be spread across disconnected tools, making it harder for engineering teams to recognize degradation and coordinate response. CloudPulse demonstrates a single operational workspace with clear data provenance, role-enforced APIs, auditable changes, and a provider interface that can be extended when a real monitoring integration is available.
