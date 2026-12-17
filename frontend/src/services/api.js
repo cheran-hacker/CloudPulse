@@ -1,7 +1,13 @@
 import axios from "axios";
 
+function resolveApiBaseUrl() {
+  const configured = (import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || "").trim().replace(/\/+$/, "");
+  if (!configured) return "http://localhost:5000/api";
+  return configured.endsWith("/api") ? configured : `${configured}/api`;
+}
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api",
+  baseURL: resolveApiBaseUrl(),
   timeout: 10000
 });
 

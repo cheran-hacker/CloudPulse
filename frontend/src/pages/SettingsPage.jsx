@@ -36,7 +36,9 @@ export default function SettingsPage() {
         ...preferencesData,
         notifications: { ...defaultPreferences.notifications, ...preferencesData.notifications }
       });
-      if (preferencesData.theme !== theme) toggleTheme();
+      if (preferencesData.theme && preferencesData.theme !== document.documentElement.dataset.theme) {
+        toggleTheme();
+      }
       if (configData) setConfiguration(configData);
     }).catch((requestError) => {
       if (active) setError(requestError.response?.data?.message || "Unable to load account settings.");
@@ -44,7 +46,7 @@ export default function SettingsPage() {
       if (active) setLoading(false);
     });
     return () => { active = false; };
-  }, [isAdmin, theme]);
+  }, [isAdmin]);
 
   async function saveProfile(event) {
     event.preventDefault();

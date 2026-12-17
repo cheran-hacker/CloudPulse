@@ -44,6 +44,8 @@ export default function MonitoringPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [reloadKey, setReloadKey] = useState(0);
+
   useEffect(() => {
     let active = true;
     setLoading(true);
@@ -56,7 +58,7 @@ export default function MonitoringPage() {
       if (active) setLoading(false);
     });
     return () => { active = false; };
-  }, [range]);
+  }, [range, reloadKey]);
 
   const latest = telemetry?.points.at(-1);
   const summary = latest ? [
@@ -76,7 +78,7 @@ export default function MonitoringPage() {
         <div className="cp-range-picker" aria-label="Telemetry time range">{ranges.map((item) => <button key={item} className={range === item ? "active" : ""} onClick={() => setRange(item)}>{item}</button>)}</div>
       </div>
       {loading ? <div className="cp-monitor-loading"><Skeleton rows={5} /></div> : error ? (
-        <div className="cp-panel cp-error-state" role="alert"><p>{error}</p><button className="cp-text-button" onClick={() => setRange(range)}>Retry</button></div>
+        <div className="cp-panel cp-error-state" role="alert"><p>{error}</p><button className="cp-text-button" onClick={() => setReloadKey((k) => k + 1)}>Retry</button></div>
       ) : telemetry && <>
         <section className="cp-monitor-summary">
           {summary.map(({ label, value, icon: Icon, tone }) => <article key={label} className="cp-metric-card"><span className={`cp-metric-icon ${tone}`}><Icon size={18} /></span><div><p>{label}</p><strong>{value}</strong><small>Current simulated sample</small></div></article>)}

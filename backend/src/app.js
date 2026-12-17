@@ -14,6 +14,7 @@ import analyticsRoutes from "./routes/analyticsRoutes.js";
 import teamRoutes from "./routes/teamRoutes.js";
 import settingsRoutes from "./routes/settingsRoutes.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
+import contactRoutes from "./routes/contactRoutes.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 
 export function createApp() {
@@ -54,6 +55,7 @@ export function createApp() {
   app.use("/api/team", teamRoutes);
   app.use("/api/settings", settingsRoutes);
   app.use("/api/notifications", notificationRoutes);
+  app.use("/api/contact", contactRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
