@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity, Bell, Boxes, ChevronDown, CircleGauge, Command,
-  LayoutDashboard, Menu, Moon, Search, ServerCog, Settings,
+  LayoutDashboard, LogOut, Menu, Moon, Search, ServerCog, Settings,
   Sun, Users, ClipboardList, X
 } from "lucide-react";
 import { useTheme } from "../context/ThemeContext.jsx";
@@ -43,6 +44,18 @@ export default function AppShell() {
   const currentLabel = navigation.find((item) => location.pathname.startsWith(item.to))?.label || "CloudPulse";
   const visibleNavigation = navigation.filter((item) => item.to !== "/analytics" || user?.role === "Admin");
   const initials = (user?.name || "User").split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+
+  useEffect(() => {
+    let active = true;
+    listNotifications({ limit: 10 })
+      .then((result) => {
+        if (!active) return;
+        setNotifications(result.items);
+        setUnreadCount(result.unread);
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     function handleShortcut(event) {
@@ -167,12 +180,23 @@ export default function AppShell() {
         </nav>
 
         <nav className="cp-navigation cp-navigation-bottom" aria-label="Administration">
-          {user?.role === "Admin" && <NavLink to="/team" className={({ isActive }) => `cp-nav-item ${isActive ? "active" : ""}`}>
+          {user?.role === "Admin" && <NavLink to="/team" className={({ isActive }) => `cp-nav-item ${isActive ? "active" : ""}`} onClick={() => setMobileOpen(false)}>
             <Users size={18} /><span>Team</span>
           </NavLink>}
-          <NavLink to="/settings" className={({ isActive }) => `cp-nav-item ${isActive ? "active" : ""}`}>
+          <NavLink to="/settings" className={({ isActive }) => `cp-nav-item ${isActive ? "active" : ""}`} onClick={() => setMobileOpen(false)}>
             <Settings size={18} /><span>Settings</span>
           </NavLink>
+          <button
+            type="button"
+            className="cp-nav-item cp-mobile-signout"
+            onClick={() => {
+              setMobileOpen(false);
+              logout();
+              navigate("/login", { replace: true });
+            }}
+          >
+            <LogOut size={18} /><span>Sign out</span>
+          </button>
         </nav>
 
         <button className="cp-collapse-button" onClick={() => setCollapsed((value) => !value)} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}>
@@ -202,17 +226,25 @@ export default function AppShell() {
               <button className="cp-icon-button cp-notification-button" onClick={toggleNotifications} aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`}>
                 <Bell size={18} />{unreadCount > 0 && <i />}
               </button>
-              {notificationsOpen && (
-                <div className="cp-popover cp-notifications">
-                  <div className="cp-popover-header"><strong>Notifications</strong><button disabled={unreadCount === 0} onClick={markAllRead}>Mark all read</button></div>
-                  {notificationsLoading ? <div className="cp-notification-empty">Loading notifications...</div> : notifications.length === 0 ? <div className="cp-notification-empty">No notifications to display.</div> : notifications.map((notification) => (
-                    <button className={`cp-notification-item ${notification.readAt ? "" : "unread"}`} key={notification._id} onClick={() => openNotification(notification)}>
-                      <span className={`cp-notification-dot ${notification.type === "incident" ? "critical" : "healthy"}`} />
-                      <span><strong>{notification.title}</strong><small>{notification.message}</small><small>{new Date(notification.createdAt).toLocaleString()}</small></span>
-                    </button>
-                  ))}
-                </div>
-              )}
+              <AnimatePresence>
+                {notificationsOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                    transition={{ duration: 0.16 }}
+                    className="cp-popover cp-notifications"
+                  >
+                    <div className="cp-popover-header"><strong>Notifications</strong><button disabled={unreadCount === 0} onClick={markAllRead}>Mark all read</button></div>
+                    {notificationsLoading ? <div className="cp-notification-empty">Loading notifications...</div> : notifications.length === 0 ? <div className="cp-notification-empty">No notifications to display.</div> : notifications.map((notification) => (
+                      <button className={`cp-notification-item ${notification.readAt ? "" : "unread"}`} key={notification._id} onClick={() => openNotification(notification)}>
+                        <span className={`cp-notification-dot ${notification.type === "incident" ? "critical" : "healthy"}`} />
+                        <span><strong>{notification.title}</strong><small>{notification.message}</small><small>{new Date(notification.createdAt).toLocaleString()}</small></span>
+                      </button>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
             <div className="cp-popover-wrap">
               <button className="cp-profile-button" onClick={() => setMenuOpen((value) => !value)} aria-label="User menu">
@@ -220,16 +252,25 @@ export default function AppShell() {
                 <div><strong>{user?.name || "CloudPulse User"}</strong><small>{user?.role || "Member"}</small></div>
                 <ChevronDown size={14} />
               </button>
-              {menuOpen && (
-                <div className="cp-popover cp-profile-menu">
-                  <NavLink to="/settings">Profile settings</NavLink>
-                  <NavLink to="/settings">Security</NavLink>
-                  <button onClick={() => {
-                    logout();
-                    navigate("/login", { replace: true });
-                  }}>Sign out</button>
-                </div>
-              )}
+              <AnimatePresence>
+                {menuOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                    transition={{ duration: 0.16 }}
+                    className="cp-popover cp-profile-menu"
+                  >
+                    <NavLink to="/settings" onClick={() => setMenuOpen(false)}>Profile settings</NavLink>
+                    <NavLink to="/settings" onClick={() => setMenuOpen(false)}>Security</NavLink>
+                    <button onClick={() => {
+                      setMenuOpen(false);
+                      logout();
+                      navigate("/login", { replace: true });
+                    }}>Sign out</button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
         </header>

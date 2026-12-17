@@ -68,7 +68,10 @@ export default function ServicesPage() {
 
   async function submitForm(event) {
     event.preventDefault();
-    const payload = { ...form, ownerEmail: form.ownerEmail || undefined };
+    const payload = {
+      ...form,
+      ownerEmail: editing ? form.ownerEmail.trim() : (form.ownerEmail.trim() || undefined)
+    };
     try {
       if (editing) {
         await updateService(editing._id, payload);

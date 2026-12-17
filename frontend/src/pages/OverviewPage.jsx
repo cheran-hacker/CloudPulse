@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import {
   Activity, AlertTriangle, ArrowDownRight, ArrowUpRight, Cpu, Database, Server, Zap
 } from "lucide-react";
@@ -61,11 +62,17 @@ export default function OverviewPage() {
         <div className="cp-panel cp-error-state" role="alert"><p>{error}</p><button className="cp-text-button" onClick={loadOverview}>Retry</button></div>
       ) : overview && <>
         <section className="cp-metric-grid cp-metric-grid-six">
-          {cards.map(({ label, value, note, icon: Icon, tone }) => (
-            <article className="cp-metric-card" key={label}>
+          {cards.map(({ label, value, note, icon: Icon, tone }, index) => (
+            <motion.article
+              className="cp-metric-card"
+              key={label}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.22, delay: index * 0.04 }}
+            >
               <div className={`cp-metric-icon ${tone}`}><Icon size={18} /></div>
               <div><p>{label}</p><strong>{value}</strong><small>{note}</small></div>
-            </article>
+            </motion.article>
           ))}
         </section>
         <section className="cp-dashboard-grid cp-overview-charts">

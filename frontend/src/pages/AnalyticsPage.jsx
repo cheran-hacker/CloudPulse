@@ -19,6 +19,7 @@ export default function AnalyticsPage() {
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -32,7 +33,7 @@ export default function AnalyticsPage() {
       if (active) setLoading(false);
     });
     return () => { active = false; };
-  }, [range]);
+  }, [range, reloadKey]);
 
   async function handleExport() {
     setExporting(true);
@@ -78,7 +79,7 @@ export default function AnalyticsPage() {
         <div className="cp-range-picker" aria-label="Analytics date range">{ranges.map((item) => <button key={item} className={range === item ? "active" : ""} onClick={() => setRange(item)}>{item}</button>)}</div>
       </div>
       {loading ? <div className="cp-monitor-loading"><Skeleton rows={5} /></div> : error ? (
-        <div className="cp-panel cp-error-state" role="alert"><p>{error}</p><button className="cp-text-button" onClick={() => setRange(range)}>Retry</button></div>
+        <div className="cp-panel cp-error-state" role="alert"><p>{error}</p><button className="cp-text-button" onClick={() => setReloadKey((k) => k + 1)}>Retry</button></div>
       ) : report && <>
         <section className="cp-analytics-kpis">
           <article className="cp-metric-card"><span className="cp-metric-icon green"><ShieldCheck size={18} /></span><div><p>Service availability</p><strong>{report.availability.percent == null ? "—" : `${report.availability.percent}%`}</strong><small>{report.availability.operationalServices} operational of {report.availability.totalServices}</small></div></article>
